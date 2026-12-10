@@ -1,14 +1,15 @@
 #include "crossentropy.h"
 #include <math.h>
 float ce_run(const float *logits, const int *label, size_t n, size_t c) {
-    float s = 0;
+    double s = 0;
     for (size_t i = 0; i < n; i++) {
-        float mx = logits[i*c];
-        for (size_t j = 1; j < c; j++) if (logits[i*c+j] > mx) mx = logits[i*c+j];
-        float sum = 0;
-        for (size_t j = 0; j < c; j++) sum += expf(logits[i*c+j] - mx);
-        /* 取的是 log 和，没减去 max，大 logit 时溢出成零 */
-        s -= logf(sum);
+        const float *row = logits + i*c;
+        float mx = row[0];
+        for (size_t j = 1; j < c; j++) if (row[j] > mx) mx = row[j];
+        double sum = 0;
+        for (size_t j = 0; j < c; j++) sum += exp((double)row[j] - (double)mx);
+        /* logsumexp 减标签 logit：mx + log(sum) - x[label] */
+        s += (double)mx + log(sum) - (double)row[label[i]];
     }
-    return s / (float)n;
+    return (float)(s / (double)n);
 }
