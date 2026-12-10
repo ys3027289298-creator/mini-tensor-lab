@@ -27,9 +27,14 @@ build/$(MODE)/test_%: tests/test_%.c $(OBJS) | build/$(MODE)
 run: all
 	@for t in $(TESTS); do echo "== $$t"; ./$$t; echo "exit=$$?"; done
 
+# numeric_align 六条验收：-O2 构建核对库与计时探针，运行独立核对脚本，
+# 证据写入 artifacts/six_clauses.json（日志 artifacts/check_six.log）。
+verify:
+	python3 -I bench/check_six.py
+
 clean:
 	rm -rf build
 
 -include $(wildcard build/*/*.d)
 
-.PHONY: all run clean
+.PHONY: all run clean verify
